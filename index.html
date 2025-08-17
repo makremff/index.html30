@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>🎬 TON App</title>
+<style>
+/* نفس التنسيق السابق */
+body { margin:0; font-family: Arial, sans-serif; background:#f5f7fb; display:flex; justify-content:center; }
+.container { width:100%; max-width:400px; background:#f5f7fb; min-height:100vh; display:flex; flex-direction:column; }
+.header { background:#007bff; color:white; padding:15px; display:flex; align-items:center; justify-content:space-between; border-bottom-left-radius:12px; border-bottom-right-radius:12px; }
+.user-info { display:flex; flex-direction:column; }
+.user-info .name { font-weight:bold; font-size:16px; }
+.user-info .balance { font-size:14px; opacity:0.9; }
+.card { background:white; margin:15px; padding:15px; border-radius:12px; box-shadow:0 4px 10px rgba(0,0,0,0.05); }
+.card h3 { font-size:16px; margin-bottom:10px; color:#333; }
+.start-ad-btn, .refer-btn { width:100%; background:#007bff; color:white; padding:10px; margin-top:10px; border:none; border-radius:8px; font-size:14px; font-weight:bold; cursor:pointer; }
+#adContainer, #clickAdContainer { margin-top:15px; display:none; text-align:center; }
+.bottom-nav { margin-top:auto; display:flex; justify-content:space-around; padding:12px 0; background:linear-gradient(45deg,#5d2ff7,#00c6ff); border-top-left-radius:12px; border-top-right-radius:12px; }
+.bottom-nav div { color:white; font-size:14px; text-align:center; flex:1; cursor:pointer; }
+.bottom-nav div.active { font-weight:bold; border-bottom:2px solid white; padding-bottom:4px; }
+.page { display:none; }
+.page.active { display:block; }
+.task { display:flex; justify-content:space-between; align-items:center; margin:10px 0; font-size:14px; }
+.task-buttons { display:flex; gap:8px; }
+.task-buttons button { border:none; border-radius:8px; padding:6px 12px; font-size:13px; cursor:pointer; }
+.join-btn { background:#f0f7ff; color:#007bff; }
+.verify-btn { background:#28a745; color:white; }
+#gamesGrid { display:grid; grid-template-columns:1fr; gap:15px; }
+@media(min-width:500px){ #gamesGrid{ grid-template-columns:1fr 1fr; } }
+#gameContainer, #clickerContainer { padding:10px; background:#f9f9f9; border-radius:12px; display:flex; flex-direction:column; align-items:center; }
+#question { font-size:18px; font-weight:bold; margin-bottom:10px; }
+#answerInput { padding:8px; width:60%; border-radius:8px; border:1px solid #ccc; text-align:center; margin-bottom:10px; }
+#submitAnswer, #clickButton { border:none; border-radius:8px; padding:8px 16px; font-weight:bold; cursor:pointer; margin-bottom:10px; }
+#submitAnswer { background:#28a745; color:white; }
+#clickButton { width:80px; height:80px; border-radius:50%; font-size:16px; font-weight:bold; background:#ff9800; color:white; }
+#gameResult { margin-top:8px; font-weight:bold; }
+#dailyBalance { text-align:center; font-weight:bold; margin-bottom:10px; }
+</style>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+</head>
+<body>
+<div class="container">
+  <!-- Header -->
+  <div class="header">
+    <div class="user-info">
+      <div class="name" id="username">👤 User</div>
+      <div class="balance" id="balance">0 SHIB</div>
+    </div>
+    <div style="font-size:20px;">⋮</div>
+  </div>
+
+  <!-- Home -->
+  <div id="home" class="page active">
+    <div class="card">
+      <h3>🎬 Daily Ad Tasks</h3>
+      <div id="dailyBalance">
+        Today's Earnings: <span id="dailyShib">0</span> SHIB
+      </div>
+      <div id="gamesGrid">
+        <!-- Quiz Game -->
+        <div id="gameContainer">
+          <div id="question"></div>
+          <input type="number" id="answerInput" placeholder="Your Answer">
+          <button id="submitAnswer">Submit</button>
+          <div id="gameResult"></div>
+          <div id="adContainer">
+            <script src='//libtl.com/sdk.js' data-zone='9731148' data-sdk='show_9731148'></script>
+          </div>
+        </div>
+        <!-- Clicker Game -->
+        <div id="clickerContainer">
+          <p>Click to earn SHIB! (<span id="clickCount">0</span>/100)</p>
+          <button id="clickButton">Click Me!</button>
+          <div id="clickAdContainer">
+            <script src='//libtl.com/sdk.js' data-zone='9731148' data-sdk='show_9731148'></script>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Earn -->
+  <div id="earn" class="page">
+    <div class="card">
+      <h3>💰 Extra Tasks</h3>
+      <div class="task">
+        <span>Earn more SHIB<br><small style="color:green">Reward: SHIB 30.00</small></span>
+        <div class="task-buttons">
+          <button class="join-btn">Join</button>
+          <button class="verify-btn">Verify ✓</button>
+        </div>
+      </div>
+      <button class="refer-btn">👥 Refer & Earn</button>
+    </div>
+  </div>
+
+  <!-- Withdraw -->
+  <div id="withdraw" class="page">
+    <div class="card">
+      <h3>💳 Withdraw</h3>
+      <input type="text" placeholder="Wallet Address" style="width:100%;padding:8px;border-radius:8px;border:1px solid #ccc;">
+      <button class="refer-btn" style="margin-top:10px;">🚀 Withdraw Now</button>
+    </div>
+  </div>
+
+  <!-- Profile -->
+  <div id="profile" class="page">
+    <div class="card">
+      <h3>👤 Profile</h3>
+      <p>Name: <span id="profileName"></span></p>
+      <p>ID: <span id="profileId"></span></p>
+    </div>
+  </div>
+
+  <!-- Bottom nav -->
+  <div class="bottom-nav">
+    <div class="active" onclick="showPage('home', this)">🏠 Home</div>
+    <div onclick="showPage('earn', this)">💰 Earn</div>
+    <div onclick="showPage('withdraw', this)">💳 Withdraw</div>
+    <div onclick="showPage('profile', this)">👤 Profile</div>
+  </div>
+</div>
+
+<script>
+// Telegram
+let tg = window.Telegram.WebApp;
+tg.expand();
+
+// تسجيل مستخدم
+if (tg.initDataUnsafe && tg.initDataUnsafe.user) {
+    let user = tg.initDataUnsafe.user;
+    let name = user.username ? "@" + user.username : user.first_name + (user.last_name ? " " + user.last_name : "");
+    document.getElementById("username").innerText = name;
+    document.getElementById("profileName").innerText = name;
+    document.getElementById("profileId").innerText = user.id;
+}
+
+// switch page
+function showPage(pageId, el) {
+    document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+    document.getElementById(pageId).classList.add('active');
+    document.querySelectorAll('.bottom-nav div').forEach(b => b.classList.remove('active'));
+    el.classList.add('active');
+}
+
+// GAME LOGIC
+let currentAnswer = 0;
+let balance = parseFloat(localStorage.getItem("balance")) || 0;
+let dailyShib = parseFloat(localStorage.getItem("dailyShib")) || 0;
+let clickCount = parseInt(localStorage.getItem("clickCount")) || 0;
+const dailyLimit = 100;
+
+// تحديث واجهة المستخدم
+document.getElementById("balance").innerText = balance + " SHIB";
+document.getElementById("dailyShib").innerText = dailyShib;
+document.getElementById("clickCount").innerText = clickCount;
+
+function generateQuestion(){
+    let a = Math.floor(Math.random()*10)+1;
+    let b = Math.floor(Math.random()*10)+1;
+    let op = ['+','-','*'][Math.floor(Math.random()*3)];
+    let questionStr = `${a} ${op} ${b}`;
+    document.getElementById("question").innerText = questionStr;
+    currentAnswer = eval(questionStr);
+    document.getElementById("answerInput").value = "";
+    document.getElementById("gameResult").innerText = "";
+}
+
+// بدء أول سؤال
+generateQuestion();
+</script>
+</body>
+</html>
